@@ -42,6 +42,7 @@ export function talk(lines) {
       text.textContent = '';
       text.style.color = c ? '' : '#7a5a44';
       next.classList.add('off');
+      dialog.classList.toggle('narration', !c); // 지문일 때는 이름표 없는 대사창
       nameImg.hidden = !c;
       if (c) nameImg.src = `assets/ui/name_${c}.png`;
       nameText.textContent = c ? CHARS[c] : '';

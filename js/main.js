@@ -98,7 +98,11 @@ async function boot() {
   setPortraits(layout.portraits);
   // 배경을 미리 받아 두어 장면 전환 때 깜빡이지 않게 한다
   const bgs = [...new Set(FLOW.map((s) => s.bg))];
-  await Promise.all(bgs.map((b) => loadImage(`assets/bg/${b}.webp`).catch(() => null)));
+  await Promise.all([
+    ...bgs.map((b) => loadImage(`assets/bg/${b}.webp`)),
+    loadImage('assets/ui/dialog.png'),
+    loadImage('assets/ui/dialog_plain.png'),
+  ].map((p) => p.catch(() => null)));
   await Promise.race([document.fonts?.ready, wait(1500)]); // 글꼴이 늦어도 1.5초 넘게 기다리지 않는다
   el('loading').remove();
   for (;;) {

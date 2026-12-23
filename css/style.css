@@ -76,6 +76,7 @@ body.rotated #app {
 /* 대사창 자리는 비어 있을 때도 무대 아래쪽을 덮으므로, 그 밑의 버튼이 눌리도록 터치를 통과시킨다 */
 body.landscape #dock { position: absolute; left: 9.8px; top: 478px; width: 950px; height: 245px; z-index: 20; pointer-events: none; }
 body.landscape #dialog-box { position: absolute; inset: 0; background: url(../assets/ui/dialog.png) 0 0 / 100% 100%; }
+body.landscape #dialog.narration #dialog-box { background-image: url(../assets/ui/dialog_plain.png); }
 body.landscape #name-img { position: absolute; left: 52px; top: 16px; height: 20px; }
 body.landscape #name-text { display: none; }
 body.landscape #dialog-text { position: absolute; left: 40px; right: 40px; top: 68px; font-size: 27px; line-height: 1.5; }
