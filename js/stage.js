@@ -21,7 +21,8 @@ export function fit() {
   const realW = vv ? vv.width : window.innerWidth;
   const realH = vv ? vv.height : window.innerHeight;
   // 휴대폰을 세로로 들고 있으면 화면 전체를 90도 돌려 가로 게임으로 보여 준다 (기기를 눕혀서 플레이)
-  rotated = FORCE_LANDSCAPE && window.matchMedia('(pointer: coarse)').matches && realH > realW;
+  const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || window.matchMedia('(pointer: coarse)').matches;
+  rotated = FORCE_LANDSCAPE && touch && realH > realW;
   document.body.classList.toggle('rotated', rotated);
   const fullW = rotated ? realH : realW;
   const fullH = rotated ? realW : realH;
@@ -31,7 +32,8 @@ export function fit() {
   const cs = getComputedStyle(app);
   const vw = fullW - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const vh = fullH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const portrait = vh / vw > 1.15;
+  // 가로 고정일 때는 세로 배치(무대 아래 조작 영역)를 쓰지 않는다. PC 에서 창이 세로로 길면 가로 화면을 줄여서 보여 준다
+  const portrait = !FORCE_LANDSCAPE && vh / vw > 1.15;
   scale = portrait ? vw / W : Math.min(vw / W, vh / H);
   // 무대가 작게 줄어든 화면에서는 무대 안 글씨와 버튼을 그만큼 키운다
   document.body.style.setProperty('--ui', Math.min(1.9, Math.max(1, 0.6 / scale)).toFixed(3));
