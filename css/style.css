@@ -1,0 +1,242 @@
+:root {
+  --cream: #f3e2bf;
+  --paper: #efe3c8;
+  --wood: #5b3a24;
+  --wood-light: #8a5a3a;
+  --tab: #f2a24e;
+  --ink: #2a1408;
+  --red: #c8323c;
+  --green: #3f7a48;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  font-family: Galmuri11, "DungGeunMo", monospace;
+  color: var(--ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img { -webkit-user-drag: none; }
+button { touch-action: none; }
+
+#app {
+  position: absolute; left: 0; top: 0; width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+/* 세로 화면: 무대 + 아래 조작 영역을 한 덩어리로 가운데에 둔다 (영역 높이를 고정해 장면이 바뀌어도 무대가 안 움직임) */
+body.portrait #app { justify-content: center; }
+/* 휴대폰 세로 상태: 통째로 90도 돌린다. 노치 여백도 돌아간 방향에 맞춘다 */
+body.rotated #app {
+  transform-origin: 0 0; transform: rotate(90deg);
+  padding: env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top);
+}
+
+/* ---------- 무대: 논리 크기 968x732 를 통째로 확대/축소 ---------- */
+#stage-box { position: relative; flex: none; }
+#stage {
+  position: absolute; left: 0; top: 0;
+  width: 968px; height: 732px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: #4a2a1c;
+}
+#bg, #dim, #game, #layer, #fade { position: absolute; inset: 0; }
+#bg { background-size: 100% 100%; }
+#dim { background: #1a0d08; opacity: 0; transition: opacity .4s; pointer-events: none; }
+#game { width: 968px; height: 732px; image-rendering: pixelated; pointer-events: none; }
+#fade { background: #1a0d08; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 50; }
+#fade.on { opacity: 1; }
+.px { image-rendering: pixelated; }
+
+/* ---------- 대사창 ---------- */
+#dialog[hidden] { display: none; }
+#dialog-text { white-space: pre-wrap; word-break: keep-all; }
+#dialog-next { position: absolute; color: #c9742f; animation: bob .8s steps(2) infinite; }
+#dialog-next.off { visibility: hidden; }
+#portrait { position: absolute; image-rendering: pixelated; pointer-events: none; }
+#portrait.pop { animation: pop .25s steps(3); }
+#portrait[hidden] { display: none; }
+
+/* 가로 화면: 무대 안, PSD 디자인 그대로 */
+/* 대사창 자리는 비어 있을 때도 무대 아래쪽을 덮으므로, 그 밑의 버튼이 눌리도록 터치를 통과시킨다 */
+body.landscape #dock { position: absolute; left: 9.8px; top: 478px; width: 950px; height: 245px; z-index: 20; pointer-events: none; }
+body.landscape #dialog-box { position: absolute; inset: 0; background: url(../assets/ui/dialog.png) 0 0 / 100% 100%; }
+body.landscape #name-img { position: absolute; left: 52px; top: 16px; height: 20px; }
+body.landscape #name-text { display: none; }
+body.landscape #dialog-text { position: absolute; left: 40px; right: 40px; top: 68px; font-size: 27px; line-height: 1.5; }
+body.landscape #dialog-next { right: 34px; bottom: 26px; font-size: 20px; }
+/* 상반신 그림이라 아래가 잘려 있으므로, 대사창 테두리 뒤로 살짝 들어가게 붙인다 */
+body.landscape #portrait { right: 40px; bottom: 203px; width: calc(var(--w, 130) * 1.6px); }
+
+/* 세로 화면: 무대 아래, 글씨가 작아지지 않게 따로 그린다 */
+body.portrait #dock { position: relative; flex: none; width: 100%; height: clamp(200px, 34vh, 290px); padding: 34px 10px 10px; }
+body.portrait #dialog-box {
+  position: relative; min-height: 9.5em;
+  background: var(--cream);
+  border: 4px solid var(--wood);
+  box-shadow: inset 0 0 0 3px var(--wood-light), 0 4px 0 rgba(0,0,0,.25);
+  padding: 22px 16px 26px;
+}
+body.portrait #name-img { display: none; }
+body.portrait #name-text {
+  position: absolute; left: 12px; top: -22px;
+  background: var(--tab); border: 3px solid var(--wood);
+  padding: 3px 14px; font-size: 15px; letter-spacing: .3em;
+}
+body.portrait #name-text:empty { display: none; }
+body.portrait #dialog-text { font-size: 17px; line-height: 1.55; }
+body.portrait #dialog-next { right: 14px; bottom: 6px; font-size: 14px; }
+body.portrait #portrait { right: 16px; bottom: calc(100% - 38px); width: calc(var(--w, 130) * 0.8px); }
+
+/* ---------- 타이틀 ---------- */
+.title-logo { position: absolute; animation: float 2.4s ease-in-out infinite; pointer-events: none; }
+.title-start { position: absolute; cursor: pointer; transition: transform .08s; }
+.title-start:hover { transform: translateY(-3px); }
+.title-start:active { transform: translateY(3px); }
+
+/* ---------- 공용 패널/버튼 ---------- */
+.panel {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--ui, 1));
+  min-width: 480px; max-width: calc(900px / var(--ui, 1)); text-align: center;
+  background: var(--cream); border: 6px solid var(--wood);
+  box-shadow: inset 0 0 0 4px var(--wood-light), 0 8px 0 rgba(0,0,0,.3);
+  padding: 34px 40px 30px; z-index: 30;
+}
+.panel h2 { font-size: 40px; font-weight: normal; margin-bottom: 14px; color: var(--red); }
+.panel p { font-size: 25px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; }
+.btn {
+  display: inline-block; margin-top: 22px; padding: 12px 34px;
+  font: inherit; font-size: 28px; color: var(--ink);
+  background: #ffcb8a; border: 4px solid var(--wood);
+  box-shadow: 0 6px 0 #c9742f, 0 6px 0 4px var(--wood); cursor: pointer;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9742f, 0 2px 0 4px var(--wood); }
+.btn.small { font-size: calc(22px * var(--ui, 1)); padding: calc(8px * var(--ui, 1)) calc(22px * var(--ui, 1)); }
+.hint {
+  position: absolute; left: 0; right: 0; bottom: 30px; text-align: center;
+  font-size: calc(26px * var(--ui, 1)); color: #fff; text-shadow: 2px 2px 0 #2a1408; animation: bob .8s steps(2) infinite;
+}
+
+/* ---------- 스테이지 HUD ---------- */
+.hud { position: absolute; inset: 0; pointer-events: none; color: #fff; text-shadow: 3px 3px 0 #2a1408; }
+.gauge {
+  position: absolute; left: 150px; right: 150px; top: 22px; height: 34px;
+  background: #3a2216; border: 4px solid var(--wood); box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+.gauge-fill { height: 100%; width: 0; background: linear-gradient(#ff8a70, #e2483f); transition: width .15s; }
+.fever .gauge-fill { background: linear-gradient(#fff3a0, #ffc21f); }
+.gauge-star { position: absolute; right: -22px; top: -12px; font-size: 44px; color: #ffd23c; }
+.timer { position: absolute; right: 26px; top: 14px; font-size: 44px; }
+.timer.low { color: #ff7a6a; }
+.score { position: absolute; left: 26px; top: 20px; font-size: calc(30px * min(var(--ui, 1), 1.3)); }
+.combo { position: absolute; left: 0; right: 0; top: 76px; text-align: center; font-size: calc(34px * min(var(--ui, 1), 1.4)); color: #ffe27a; }
+.banner {
+  position: absolute; left: 0; right: 0; top: 150px; text-align: center;
+  font-size: calc(40px * min(var(--ui, 1), 1.3)); opacity: 0; transition: opacity .2s;
+}
+
+/* 세로 화면 스테이지 1: 무대 아래 빈 곳을 드래그 패드로 쓴다 */
+.s1-pad {
+  width: 100%; height: 100%; min-height: 120px; max-height: 240px;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  border: 3px dashed var(--wood-light); border-radius: 12px;
+  color: var(--wood); font-size: 16px; text-align: center; line-height: 1.5;
+}
+.s1-pad b { font-size: 28px; font-weight: normal; }
+body.landscape .s1-pad { display: none; }
+
+#loading {
+  position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  color: #f3e2bf; font-size: 34px; pointer-events: none;
+}
+.banner.on { opacity: 1; }
+.fever-glow {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .3s;
+  box-shadow: inset 0 0 120px 30px rgba(255, 205, 60, .75);
+}
+.fever .fever-glow { opacity: 1; }
+
+/* ---------- 스테이지 2 ---------- */
+.s2-progress { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: rgba(42, 20, 8, .6); }
+.s2-progress-fill { height: 100%; width: 0; background: #ffd23c; }
+.s2-judge {
+  position: absolute; left: 0; right: 0; top: 130px; text-align: center;
+  font-size: calc(46px * min(var(--ui, 1), 1.3)); opacity: 0; transition: opacity .15s;
+}
+.s2-judge.on { opacity: 1; }
+.s2-judge.perfect { color: #ffe27a; }
+.s2-judge.good { color: #bfe9ff; }
+.s2-judge.miss { color: #ff8f84; }
+.s2-cutin {
+  position: absolute; right: 16px; top: 150px; width: 200px; padding: 8px 8px 4px; text-align: center;
+  background: var(--cream); border: 6px solid var(--wood); box-shadow: 0 6px 0 rgba(0,0,0,.3);
+  transform: rotate(4deg) scale(0); transition: transform .12s steps(3);
+  color: var(--red); text-shadow: none; font-size: 30px;
+}
+.s2-cutin.on { transform: rotate(4deg) scale(1); }
+.s2-cutin img { display: block; width: 100%; image-rendering: pixelated; }
+.s2-controls { display: flex; gap: 10px; width: 100%; height: 100%; max-height: 190px; padding: 4px 2px; }
+.s2-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--cream); border: 4px solid var(--wood); border-radius: 14px;
+  box-shadow: 0 6px 0 var(--c), 0 6px 0 4px var(--wood); touch-action: none;
+}
+.s2-btn.down { transform: translateY(4px); box-shadow: 0 2px 0 var(--c), 0 2px 0 4px var(--wood); background: #fff3d6; }
+.s2-btn img { width: 72px; image-rendering: pixelated; pointer-events: none; }
+body.landscape .s2-controls { display: none; }
+
+/* ---------- 스테이지 3 ---------- */
+.s3-danger {
+  position: absolute; inset: 0; opacity: 0;
+  box-shadow: inset 0 0 130px 40px rgba(226, 50, 50, .8);
+}
+.s3-time {
+  position: absolute; right: 22px; top: 70px; width: 34px; height: 440px;
+  background: #3a2216; border: 4px solid var(--wood);
+  display: flex; align-items: flex-end;
+}
+.s3-time-fill { width: 100%; height: 100%; background: linear-gradient(#7fd4ff, #2f8fd8); }
+.s3-time span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 8px; font-size: 22px; }
+
+.s3-controls { display: flex; align-items: center; gap: 18px; z-index: 25; }
+.s3-btn {
+  flex: none; font: inherit; color: var(--ink); cursor: pointer;
+  background: #ffcb8a; border: 4px solid var(--wood); border-radius: 50%;
+  box-shadow: 0 6px 0 #c9742f; touch-action: none;
+}
+.s3-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9742f; }
+.s3-gauge {
+  position: relative; flex: 1; height: 40px;
+  background: #b8443c; border: 4px solid var(--wood);
+}
+.s3-safe { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); background: #6cc070; }
+.s3-mark {
+  position: absolute; top: -10px; bottom: -10px; width: 14px; margin-left: -7px;
+  background: #fff; border: 3px solid var(--ink);
+}
+.s3-mark.out { background: #ffd23c; }
+body.landscape .s3-controls { position: absolute; left: 130px; right: 130px; bottom: 14px; }
+body.landscape .s3-btn { width: 96px; height: 96px; font-size: 40px; }
+/* 세로 화면: 게이지를 버튼 위 한 줄로 올려 넓게 보여 준다 */
+body.portrait .s3-controls { width: 100%; padding: 4px 6px 0; flex-wrap: wrap; justify-content: space-between; row-gap: 20px; }
+body.portrait .s3-gauge { order: -1; flex: 0 0 100%; }
+body.portrait .s3-btn { width: 104px; height: 104px; font-size: 42px; }
+
+@keyframes bob { 0% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pop { 0% { transform: translateY(10px); } 100% { transform: translateY(0); } }

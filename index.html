@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#efe3c8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="쭝라미의 크리스마스 대작전!">
+<meta property="og:description" content="크리스마스 파티 준비를 도와줘!">
+<title>쭝라미의 크리스마스 대작전!</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage-box">
+    <div id="stage">
+      <div id="bg"></div>
+      <div id="dim"></div>
+      <canvas id="game" width="968" height="732"></canvas>
+      <div id="layer"></div>
+      <div id="fade" class="on"></div>
+      <div id="loading">불러오는 중…</div>
+    </div>
+  </div>
+  <div id="dock">
+    <div id="dialog" hidden>
+      <img id="portrait" alt="">
+      <div id="dialog-box">
+        <img id="name-img" alt="">
+        <span id="name-text"></span>
+        <p id="dialog-text"></p>
+        <span id="dialog-next">▼</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
