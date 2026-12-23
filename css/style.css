@@ -176,21 +176,23 @@ body.landscape .s1-pad { display: none; }
 .s2-progress { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: rgba(42, 20, 8, .6); }
 .s2-progress-fill { height: 100%; width: 0; background: #ffd23c; }
 .s2-judge {
-  position: absolute; left: 0; right: 0; top: 130px; text-align: center;
-  font-size: calc(46px * min(var(--ui, 1), 1.3)); opacity: 0; transition: opacity .15s;
+  position: absolute; left: 0; right: 0; top: 50px; text-align: center;
+  font-size: calc(40px * min(var(--ui, 1), 1.2)); opacity: 0; transition: opacity .15s;
 }
+/* 캐릭터 머리 위 좁은 띠 안에 콤보와 판정이 들어가게 한다 */
+.hud.s2 .combo { top: 14px; font-size: calc(30px * min(var(--ui, 1), 1.2)); }
 .s2-judge.on { opacity: 1; }
 .s2-judge.perfect { color: #ffe27a; }
 .s2-judge.good { color: #bfe9ff; }
 .s2-judge.miss { color: #ff8f84; }
 .s2-cutin {
-  position: absolute; right: 16px; top: 150px; width: 200px; padding: 8px 8px 4px; text-align: center;
+  position: absolute; right: 16px; top: 22px; width: 190px; padding: 6px 8px; text-align: center;
   background: var(--cream); border: 6px solid var(--wood); box-shadow: 0 6px 0 rgba(0,0,0,.3);
   transform: rotate(4deg) scale(0); transition: transform .12s steps(3);
   color: var(--red); text-shadow: none; font-size: 30px;
 }
 .s2-cutin.on { transform: rotate(4deg) scale(1); }
-.s2-cutin img { display: block; width: 100%; image-rendering: pixelated; }
+.s2-cutin img { display: none; } /* 캐릭터가 커져서 따로 그림을 띄우지 않고 뿅밍 머리 위에 글자만 띄운다 */
 .s2-controls { display: flex; gap: 10px; width: 100%; height: 100%; max-height: 190px; padding: 4px 2px; }
 .s2-btn {
   flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;

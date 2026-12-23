@@ -19,9 +19,10 @@ const LANE_TOP = 488;
 const LANE_H = 80;
 const HIT_X = 170;         // 판정선 x
 const SPEED = (W + 40 - HIT_X) / APPROACH;
-const CHAR_X = [226, 428, 630]; // 카운터 뒤 캐릭터 가운데 x
-const CHAR_PX = 3;         // 캐릭터 확대 배율 (원본 64x76)
-const CHAR_FEET = 462;
+const CHAR_X = [192, 484, 776]; // 카운터 뒤 캐릭터 가운데 x
+const CHAR_PX = 4.5;        // 캐릭터 확대 배율 (원본 64x76)
+const CHAR_FEET = 442;     // 볼 바닥이 책상 윗면에 닿는 높이
+const NOTE = 72;           // 줄에 흐르는 얼굴 크기
 
 let assets = null;
 async function loadAssets() {
@@ -53,7 +54,7 @@ async function loadSong(a) {
 
 function buildUi() {
   const hud = document.createElement('div');
-  hud.className = 'hud';
+  hud.className = 'hud s2';
   hud.innerHTML = `
     <div class="s2-progress"><div class="s2-progress-fill"></div></div>
     <div class="score">0</div>
@@ -287,7 +288,7 @@ function round(a) {
         if (x > W + 60) continue;
         if (n.lane === 1) {
           if (x < -40) continue;
-          drawNoteIcon(l.id, x, l.y, 60);
+          drawNoteIcon(l.id, x, l.y, NOTE);
           continue;
         }
         const x2 = xAt(n.end, t);
@@ -304,7 +305,7 @@ function round(a) {
         ctx.fillRect(from, l.y - 21, Math.max(0, x2 - from - 5), 10);
         ctx.globalAlpha = 1;
         if (n.lane === 2) { // 연타: 얼굴을 줄줄이
-          for (let px = Math.max(from, x) + 4; px < x2 - 30; px += 58) drawNoteIcon(l.id, px + 26, l.y, 48, dim);
+          for (let px = Math.max(from, x) + 4; px < x2 - 30; px += 66) drawNoteIcon(l.id, px + 30, l.y, 58, dim);
           if (n.state === 'mash') {
             ctx.fillStyle = '#fff';
             ctx.font = '26px Galmuri11, sans-serif';
@@ -315,7 +316,7 @@ function round(a) {
             ctx.fillText(`× ${n.hits}`, HIT_X + 44, l.y - 30);
           }
         } else {
-          drawNoteIcon(l.id, n.state === 'hold' ? HIT_X : x, l.y, 60, dim);
+          drawNoteIcon(l.id, n.state === 'hold' ? HIT_X : x, l.y, NOTE, dim);
         }
       }
 
@@ -329,7 +330,7 @@ function round(a) {
         ctx.arc(HIT_X, l.y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        drawNoteIcon(l.id, 62, l.y, 60);
+        drawNoteIcon(l.id, 54, l.y, NOTE);
       });
       for (const p of pops) {
         ctx.strokeStyle = `rgba(255, 255, 255, ${1 - p.t})`;
@@ -342,7 +343,7 @@ function round(a) {
         ctx.font = '22px Galmuri11, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff3d6';
-        LANES.forEach((l) => ctx.fillText(l.label, 118, l.y + 8));
+        LANES.forEach((l) => ctx.fillText(l.label, 114, l.y + 8));
       }
     }
 
