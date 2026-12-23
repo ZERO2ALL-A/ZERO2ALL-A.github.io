@@ -5,6 +5,7 @@ import { SCRIPT } from './script.js';
 import { runStage1 } from './stage1.js';
 import { runStage2 } from './stage2.js';
 import { runStage3 } from './stage3.js';
+import { playBgm, pauseBgm } from './bgm.js';
 
 const SAVE_KEY = 'jjung-xmas-step';
 
@@ -48,8 +49,8 @@ async function title() {
   }
   await fadeIn();
   const from = await new Promise((resolve) => {
-    start.addEventListener('click', () => resolve(0));
-    if (cont) cont.addEventListener('click', () => resolve(saved));
+    start.addEventListener('click', () => { playBgm(); resolve(0); });
+    if (cont) cont.addEventListener('click', () => { playBgm(); resolve(saved); });
   });
   await fadeOut();
   return from;
@@ -71,7 +72,7 @@ async function play(from) {
       await waitTap();
     } else if (step.type === 'game') {
       if (step.n === 1) await runStage1(layout);
-      else if (step.n === 2) await runStage2();
+      else if (step.n === 2) { pauseBgm(); await runStage2(); playBgm(); } // 리듬 게임은 자기 곡을 튼다
       else await runStage3();
     }
     await fadeOut();
